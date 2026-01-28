@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface PixelInputProps {
   value: string
   onChange: (value: string) => void
@@ -22,7 +20,7 @@ export function PixelInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       disabled={disabled}
-      className={`nes-input ${className}`}
+      className={`input-field ${className}`}
     />
   )
 }

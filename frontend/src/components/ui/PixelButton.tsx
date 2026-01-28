@@ -1,10 +1,10 @@
 import React from 'react'
 
-interface PixelButtonProps {
+interface ButtonProps {
   children: React.ReactNode
   onClick?: () => void
   type?: 'button' | 'submit'
-  variant?: 'primary' | 'error' | 'warning' | 'success'
+  variant?: 'primary' | 'danger' | 'secondary'
   disabled?: boolean
   className?: string
 }
@@ -16,22 +16,19 @@ export function PixelButton({
   variant = 'primary',
   disabled = false,
   className = '',
-}: PixelButtonProps) {
-  const variantClass = {
-    primary: 'is-primary',
-    error: 'is-error',
-    warning: 'is-warning',
-    success: 'is-success',
-  }[variant]
+}: ButtonProps) {
+  const variantClasses = {
+    primary: 'btn-primary',
+    danger: 'btn-danger',
+    secondary: 'btn-secondary',
+  }
 
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`nes-btn ${variantClass} ${className} ${
-        disabled ? 'is-disabled' : ''
-      }`}
+      className={`${variantClasses[variant]} ${className}`}
     >
       {children}
     </button>

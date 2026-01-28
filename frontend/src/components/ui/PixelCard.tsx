@@ -1,26 +1,26 @@
 import React from 'react'
 
-interface PixelCardProps {
+interface CardProps {
   children: React.ReactNode
   title?: string
   className?: string
-  isDark?: boolean
 }
 
 export function PixelCard({
   children,
   title,
   className = '',
-  isDark = false,
-}: PixelCardProps) {
+}: CardProps) {
   return (
-    <div
-      className={`nes-container ${isDark ? 'is-dark' : ''} ${
-        title ? 'with-title' : ''
-      } ${className}`}
-    >
-      {title && <p className="title font-pixel-heading text-sm">{title}</p>}
-      {children}
+    <div className={`broadcast-card ${className}`}>
+      {title && (
+        <div className="px-5 py-4 border-b border-gray-100">
+          <h3 className="font-display text-lg text-gray-900">{title}</h3>
+        </div>
+      )}
+      <div className={title ? 'p-5' : ''}>
+        {children}
+      </div>
     </div>
   )
 }
