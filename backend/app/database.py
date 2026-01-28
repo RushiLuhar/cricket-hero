@@ -9,16 +9,16 @@ from app.config import settings
 from app.models import PageInfo
 
 
-async def get_db() -> aiosqlite.Connection:
-    """Get a database connection."""
+def _get_db_path() -> Path:
+    """Get the database path, ensuring parent directory exists."""
     db_path = Path(settings.sqlite_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    return await aiosqlite.connect(db_path)
+    return db_path
 
 
 async def init_db() -> None:
     """Initialize the database schema."""
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         await db.execute("""
             CREATE TABLE IF NOT EXISTS indexed_pages (
                 page_id TEXT PRIMARY KEY,
@@ -36,7 +36,7 @@ async def add_page(
 ) -> PageInfo:
     """Add a new indexed page to the database."""
     indexed_at = datetime.utcnow()
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         await db.execute(
             """
             INSERT INTO indexed_pages (page_id, title, url, num_chunks, indexed_at)
@@ -56,7 +56,7 @@ async def add_page(
 
 async def get_page_by_url(url: str) -> Optional[PageInfo]:
     """Get a page by its URL."""
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM indexed_pages WHERE url = ?", (url,)
@@ -75,7 +75,7 @@ async def get_page_by_url(url: str) -> Optional[PageInfo]:
 
 async def get_page_by_id(page_id: str) -> Optional[PageInfo]:
     """Get a page by its ID."""
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM indexed_pages WHERE page_id = ?", (page_id,)
@@ -94,7 +94,7 @@ async def get_page_by_id(page_id: str) -> Optional[PageInfo]:
 
 async def get_all_pages() -> list[PageInfo]:
     """Get all indexed pages."""
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM indexed_pages ORDER BY indexed_at DESC"
@@ -114,7 +114,7 @@ async def get_all_pages() -> list[PageInfo]:
 
 async def delete_page(page_id: str) -> bool:
     """Delete a page by its ID. Returns True if deleted, False if not found."""
-    async with await get_db() as db:
+    async with aiosqlite.connect(_get_db_path()) as db:
         cursor = await db.execute(
             "DELETE FROM indexed_pages WHERE page_id = ?", (page_id,)
         )
