@@ -7,18 +7,29 @@ import time
 BASE_URL = "http://localhost:8000"
 
 CRICKET_PAGES = [
-    # Players
+    # Players - Legends
     "https://en.wikipedia.org/wiki/Sachin_Tendulkar",
     "https://en.wikipedia.org/wiki/Virat_Kohli",
     "https://en.wikipedia.org/wiki/MS_Dhoni",
     "https://en.wikipedia.org/wiki/Rohit_Sharma",
     "https://en.wikipedia.org/wiki/Jasprit_Bumrah",
+    # Players - Rising Stars & Current Generation
+    "https://en.wikipedia.org/wiki/Yashasvi_Jaiswal",
+    "https://en.wikipedia.org/wiki/Shubman_Gill",
+    "https://en.wikipedia.org/wiki/Rishabh_Pant",
+    "https://en.wikipedia.org/wiki/Suryakumar_Yadav",
+    "https://en.wikipedia.org/wiki/Hardik_Pandya",
+    "https://en.wikipedia.org/wiki/KL_Rahul",
     # Teams
     "https://en.wikipedia.org/wiki/India_national_cricket_team",
     "https://en.wikipedia.org/wiki/Mumbai_Indians",
+    "https://en.wikipedia.org/wiki/Royal_Challengers_Bengaluru",
+    "https://en.wikipedia.org/wiki/Gujarat_Titans",
     # Events
     "https://en.wikipedia.org/wiki/2011_Cricket_World_Cup",
     "https://en.wikipedia.org/wiki/2023_Cricket_World_Cup",
+    "https://en.wikipedia.org/wiki/2024%E2%80%9325_Border%E2%80%93Gavaskar_Trophy",
+    "https://en.wikipedia.org/wiki/2025_ICC_Champions_Trophy",
     # Misc
     "https://en.wikipedia.org/wiki/Indian_Premier_League",
 ]

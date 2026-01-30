@@ -9,6 +9,7 @@ const apiTarget = process.env.DOCKER_ENV === 'true'
 export default defineConfig({
   plugins: [react()],
   server: {
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: apiTarget,

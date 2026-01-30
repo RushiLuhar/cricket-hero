@@ -22,17 +22,19 @@ export function IndexManager() {
   }
 
   return (
-    <PixelCard title="Wikipedia Index">
-      <IndexForm
-        onSubmit={handleIndex}
-        isLoading={isIndexing}
-        result={indexResult}
-        error={indexError}
-        onReset={resetIndex}
-      />
+    <PixelCard title="Wikipedia Index" className="h-full">
+      <div className="flex-shrink-0">
+        <IndexForm
+          onSubmit={handleIndex}
+          isLoading={isIndexing}
+          result={indexResult}
+          error={indexError}
+          onReset={resetIndex}
+        />
+      </div>
 
-      <div className="border-t border-gray-100 pt-5 mt-5">
-        <div className="flex items-center justify-between mb-4">
+      <div className="border-t border-gray-100 pt-5 mt-5 flex-1 flex flex-col overflow-hidden min-h-0">
+        <div className="flex items-center justify-between mb-4 flex-shrink-0">
           <h3 className="font-semibold text-gray-900">
             Indexed Pages
           </h3>
@@ -52,11 +54,13 @@ export function IndexManager() {
             </div>
           </div>
         ) : (
-          <PageList
-            pages={pages}
-            onDelete={deletePage}
-            isDeleting={isDeleting}
-          />
+          <div className="flex-1 overflow-y-auto">
+            <PageList
+              pages={pages}
+              onDelete={deletePage}
+              isDeleting={isDeleting}
+            />
+          </div>
         )}
       </div>
     </PixelCard>

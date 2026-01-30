@@ -1,6 +1,7 @@
 """Wikipedia fetching and processing utilities."""
 
 import hashlib
+import logging
 import re
 from typing import Optional
 from urllib.parse import unquote, urlparse
@@ -11,6 +12,8 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.config import settings
+
+logger = logging.getLogger("cricket-hero.wikipedia")
 
 
 # Cricket-related keywords for validation
@@ -58,7 +61,7 @@ CRICKET_KEYWORDS = [
 def is_valid_wikipedia_url(url: str) -> bool:
     """Check if the URL is a valid Wikipedia article URL."""
     parsed = urlparse(str(url))
-    return (
+    is_valid = (
         parsed.netloc.endswith("wikipedia.org")
         and "/wiki/" in parsed.path
         and not any(
@@ -66,6 +69,8 @@ def is_valid_wikipedia_url(url: str) -> bool:
             for prefix in ["/wiki/Special:", "/wiki/Talk:", "/wiki/User:"]
         )
     )
+    logger.debug(f"URL validation: {url} -> {is_valid}")
+    return is_valid
 
 
 def generate_page_id(url: str) -> str:
@@ -90,6 +95,8 @@ async def fetch_wikipedia_content(url: str) -> tuple[str, str]:
     Returns:
         Tuple of (title, content)
     """
+    logger.info(f"Fetching Wikipedia content from: {url}")
+
     async with httpx.AsyncClient() as client:
         response = await client.get(
             str(url),
@@ -99,16 +106,19 @@ async def fetch_wikipedia_content(url: str) -> tuple[str, str]:
             follow_redirects=True,
         )
         response.raise_for_status()
+        logger.info(f"HTTP {response.status_code} - received {len(response.text)} bytes")
 
     soup = BeautifulSoup(response.text, "lxml")
 
     # Get title
     title_elem = soup.find("h1", {"id": "firstHeading"})
     title = title_elem.get_text() if title_elem else extract_title_from_url(url)
+    logger.info(f"Article title: \"{title}\"")
 
     # Get main content
     content_div = soup.find("div", {"id": "mw-content-text"})
     if not content_div:
+        logger.error("Could not find main content div")
         raise ValueError("Could not find main content")
 
     # Remove unwanted elements
@@ -129,21 +139,28 @@ async def fetch_wikipedia_content(url: str) -> tuple[str, str]:
             paragraphs.append(text)
 
     content = "\n\n".join(paragraphs)
+    logger.info(f"Extracted {len(paragraphs)} paragraphs ({len(content)} characters)")
     return title, content
 
 
 def is_cricket_related(content: str) -> bool:
     """Check if the content is cricket-related."""
     content_lower = content.lower()
-    matches = sum(1 for keyword in CRICKET_KEYWORDS if keyword in content_lower)
-    # Require at least 3 keyword matches to be considered cricket-related
-    return matches >= 3
+    matched_keywords = [kw for kw in CRICKET_KEYWORDS if kw in content_lower]
+    matches = len(matched_keywords)
+    is_cricket = matches >= 3
+    logger.info(f"Cricket keyword check: {matches} matches (need 3+) -> {is_cricket}")
+    if matched_keywords:
+        logger.debug(f"  Matched keywords: {matched_keywords[:10]}...")
+    return is_cricket
 
 
 def chunk_content(
     content: str, title: str, url: str
 ) -> list[Document]:
     """Split content into chunks with metadata."""
+    logger.info(f"Chunking content (size={settings.chunk_size}, overlap={settings.chunk_overlap})")
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
@@ -164,6 +181,7 @@ def chunk_content(
         for i, chunk in enumerate(chunks)
     ]
 
+    logger.info(f"Created {len(documents)} chunks from {len(content)} characters")
     return documents
 
 
@@ -175,15 +193,22 @@ async def process_wikipedia_url(
     Raises:
         ValueError: If URL is invalid or content is not cricket-related
     """
+    logger.info("=" * 50)
+    logger.info(f"Processing Wikipedia URL: {url}")
+
     if not is_valid_wikipedia_url(url):
+        logger.error("Invalid Wikipedia URL")
         raise ValueError(
             "Invalid Wikipedia URL. Please provide a valid Wikipedia article URL."
         )
 
     page_id = generate_page_id(url)
+    logger.info(f"Generated page_id: {page_id}")
+
     title, content = await fetch_wikipedia_content(url)
 
     if not is_cricket_related(content):
+        logger.warning(f"Article '{title}' is not cricket-related")
         raise ValueError(
             f"The article '{title}' does not appear to be about cricket. "
             "Please provide a cricket-related Wikipedia article."
@@ -192,8 +217,11 @@ async def process_wikipedia_url(
     documents = chunk_content(content, title, str(url))
 
     if not documents:
+        logger.error(f"No content extracted from '{title}'")
         raise ValueError(
             f"Could not extract any content from '{title}'."
         )
 
+    logger.info(f"Successfully processed: {title} ({len(documents)} chunks)")
+    logger.info("=" * 50)
     return page_id, title, documents

@@ -12,9 +12,9 @@ function App() {
 
   return (
     <Layout onToggleIndex={() => setShowIndex(!showIndex)} showIndex={showIndex}>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-full min-h-0">
         {/* Chat Panel - takes 2/3 on large screens */}
-        <div className={showIndex ? 'lg:col-span-2' : 'lg:col-span-3'}>
+        <div className={`${showIndex ? 'lg:col-span-2' : 'lg:col-span-3'} h-full overflow-hidden`}>
           <ChatPanel
             messages={messages}
             onSend={sendMessage}
@@ -27,7 +27,7 @@ function App() {
 
         {/* Index Manager - shows on right when visible */}
         {showIndex && (
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 h-full overflow-hidden">
             <IndexManager />
           </div>
         )}

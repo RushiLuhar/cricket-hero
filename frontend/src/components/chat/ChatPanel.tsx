@@ -44,7 +44,7 @@ export function ChatPanel({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-4 min-h-[450px] bg-gradient-to-b from-gray-50/50 to-white">
+      <div className="flex-1 overflow-y-auto p-5 space-y-4 min-h-0 bg-gradient-to-b from-gray-50/50 to-white">
         {messages.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <div className="text-center max-w-sm">
