@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     chroma_path: str = "./data/chroma"
     sqlite_path: str = "./data/metadata.db"
 
+    # CORS Settings - comma-separated list of allowed origins, or "*" for all
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
     class Config:
         env_file = ".env"
 
