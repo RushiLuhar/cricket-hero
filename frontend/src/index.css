@@ -166,7 +166,7 @@
   }
 
   .message-user {
-    @apply text-white ml-auto;
+    @apply text-white ml-auto select-text;
     background-color: #16a34a;
     border-bottom-right-radius: 6px;
   }

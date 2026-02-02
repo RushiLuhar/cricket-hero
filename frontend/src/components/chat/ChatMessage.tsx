@@ -43,7 +43,7 @@ export function ChatMessage({ message, showDebug }: ChatMessageProps) {
 
             {/* Message content */}
             {isUser ? (
-              <p className="whitespace-pre-wrap break-words leading-relaxed text-white">
+              <p className="whitespace-pre-wrap break-words leading-relaxed text-white select-text">
                 {message.content}
               </p>
             ) : (
